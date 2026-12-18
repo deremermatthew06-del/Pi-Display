@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Raspberry Pi Remote Control</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #0b0f19;
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      background: #1e293b;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      font-size: 1.1rem;
+      color: #38bdf8;
+      margin-right: auto;
+    }
+    input[type="url"] {
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      width: 320px;
+      max-width: 100%;
+      font-size: 0.95rem;
+    }
+    button {
+      background: #0284c7;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    button:hover { background: #0369a1; }
+    button.secondary { background: #334155; }
+    button.secondary:hover { background: #475569; }
+    main {
+      flex: 1;
+      display: flex;
+      position: relative;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: none;
+    }
+    .placeholder {
+      margin: auto;
+      text-align: center;
+      max-width: 480px;
+      padding: 2rem;
+      color: #94a3b8;
+    }
+    .placeholder h2 { color: #f8fafc; margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Pi Remote Dashboard</h1>
+    <input type="url" id="tunnelUrl" placeholder="https://trycloudflare.com">
+    <button onclick="connectPi()">Connect</button>
+    <button class="secondary" onclick="openNewTab()">Open Full Tab</button>
+  </header>
+
+  <main>
+    <div class="placeholder" id="placeholder">
+      <h2>Not Connected Yet</h2>
+      <p>Paste your Raspberry Pi's <strong>https://...trycloudflare.com</strong> link into the box at the top and click <strong>Connect</strong>.</p>
+    </div>
+    <iframe id="piFrame" allow="clipboard-read; clipboard-write"></iframe>
+  </main>
+
+  <script>
+    const input = document.getElementById('tunnelUrl');
+    const frame = document.getElementById('piFrame');
+    const placeholder = document.getElementById('placeholder');
+
+    const savedUrl = localStorage.getItem('pi_tunnel_url');
+    if (savedUrl) {
+      input.value = savedUrl;
+      loadFrame(savedUrl);
+    }
+
+    function connectPi() {
+      const url = input.value.trim();
+      if (!url) return;
+      localStorage.setItem('pi_tunnel_url', url);
+      loadFrame(url);
+    }
+
+    function loadFrame(url) {
+      placeholder.style.display = 'none';
+      frame.style.display = 'block';
+      frame.src = url;
+    }
+
+    function openNewTab() {
+      const url = input.value.trim();
+      if (url) window.open(url, '_blank');
+    }
+  </script>
+
+</body>
+</html>
